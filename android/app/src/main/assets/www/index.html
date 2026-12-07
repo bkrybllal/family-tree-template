@@ -396,7 +396,7 @@ button.brand{background:none;border:0;padding:0;color:inherit;font:inherit;text-
 document.documentElement.lang="ar";document.documentElement.dir="rtl";
 (()=>{
 /*FAMILY*/const FAM={"family": "آل سالم", "root_id": "P0001", "source": "كتاب العائلة", "data_url": "", "whatsapp": "", "app_id": "org.familytree.alsalem"};/*END*/
-const ROOT=FAM.root_id, BILAL=FAM.root_id, ROOTN=()=>P[ROOT].n;
+const ROOT_ID=FAM.root_id, ROOTN=()=>P[ROOT_ID].n;
 let P={}, KIDS={}, LIST=[];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -415,7 +415,7 @@ function tokens(q){
   return out;
 }
 function up(id){const p=P[id];if(!p)return null;return (p.f&&P[p.f])?p.f:((p.m&&P[p.m])?p.m:null)}
-function chain(id,max=30){const out=[];let c=id;while(c&&out.length<max){out.push(c);if(c===BILAL)break;c=up(c)}return out}
+function chain(id,max=30){const out=[];let c=id;while(c&&out.length<max){out.push(c);if(c===ROOT_ID)break;c=up(c)}return out}
 function fullName(id){return chain(id).map(x=>P[x].n).join(' ')}
 const inLine=x=>x&&P[x]&&!P[x].l&&P[x].gen!=null;
 function outsideSpouses(p){ // split the free-text field, drop notes and spelling variants of the same name
@@ -598,14 +598,14 @@ function ext(name,sub){return `<span class="pc ext"><span class="gen inlaw">—<
 const TK={};            // tree children: each person appears once, under the parent who is of the lineage
 function treeParent(p){ if(p.f&&P[p.f]&&!P[p.f].l&&P[p.f].gen!=null) return p.f; if(p.m&&P[p.m]&&!P[p.m].l&&P[p.m].gen!=null) return p.m; return null; }
 function kidsOf(id){return (KIDS[id]||[]).filter(k=>!P[k].l)}
-let OPEN=[BILAL], SEL=null, svg, zoom, measureCtx, laid={}, firstFit=false;
+let OPEN=[ROOT_ID], SEL=null, svg, zoom, measureCtx, laid={}, firstFit=false;
 const PH=36, RH=50, TIER=54, GAP=12, LIFT=112;
 function textW(t,big){ if(!measureCtx){measureCtx=document.createElement('canvas').getContext('2d')} measureCtx.font=(big?'700 22px ':'600 15px ')+getComputedStyle(document.body).fontFamily; return measureCtx.measureText(t).width }
 function perRow(){ return innerWidth<520?4:(innerWidth<900?6:8) }
 function layout(){
   const nodes=[], links=[]; laid={};
-  const root={id:BILAL,x:0,y:0,w:Math.max(110,textW(P[BILAL].n,true)+56),h:RH,depth:0};
-  nodes.push(root); laid[BILAL]=root;
+  const root={id:ROOT_ID,x:0,y:0,w:Math.max(110,textW(P[ROOT_ID].n,true)+56),h:RH,depth:0};
+  nodes.push(root); laid[ROOT_ID]=root;
   let opener=root, levelTop=root.y;
   for(let L=0; L<OPEN.length; L++){
     const o=OPEN[L]; if(o!==opener.id) break;
@@ -631,9 +631,9 @@ function linkPath(l){ const s=l.s,t=l.t, sy=s.y-s.h/2+4, ty=t.y+t.h/2, my=(sy+ty
 function strokeW(d){ return [11,7,4.6,3.4,2.6,2.1,1.8][Math.min(d-1,6)] }
 function onPath(){ const set=new Set(); if(!SEL) return set; for(const x of OPEN){ set.add(x); if(x===SELP) break; } set.add(SEL); return set; }
 let SELP=null;
-function nodeFill(d){ return d.id===BILAL?'#0A3D40':`var(--g${Math.min(d.depth||P[d.id].gen||1,6)})` }  // colour by the chart being viewed: parent's generation + 1
+function nodeFill(d){ return d.id===ROOT_ID?'#0A3D40':`var(--g${Math.min(d.depth||P[d.id].gen||1,6)})` }  // colour by the chart being viewed: parent's generation + 1
 function drawDeco(){
-  const r=laid[BILAL], y=r.y+r.h/2;
+  const r=laid[ROOT_ID], y=r.y+r.h/2;
   const trunk=`M-30,${y} C-32,${y+70} -38,${y+150} -70,${y+215} L70,${y+215} C38,${y+150} 32,${y+70} 30,${y} Z`;
   const roots=[[-60,-150,90],[-35,-80,120],[0,0,130],[35,80,120],[60,150,90]].map(([a,b,c])=>`<path d="M${a},${y+205} C${a*1.2},${y+235} ${b*.8},${y+240} ${b},${y+205+c*.55}" stroke="rgba(255,255,255,.16)" stroke-width="${Math.abs(a)>50?4:6}" fill="none" stroke-linecap="round"/>`).join('');
   document.getElementById('deco').innerHTML=
@@ -660,13 +660,13 @@ function renderTree(anim=true){
   E.append('text').attr('text-anchor','middle').attr('dominant-baseline','central');
   E.append('g').attr('class','bud');
   const M=E.merge(N);
-  M.attr('aria-label',d=>P[d.id].n).classed('root',d=>d.id===BILAL).classed('on',d=>on.has(d.id)).classed('sel',d=>d.id===SEL).classed('me',d=>d.id===ME)
+  M.attr('aria-label',d=>P[d.id].n).classed('root',d=>d.id===ROOT_ID).classed('on',d=>on.has(d.id)).classed('sel',d=>d.id===SEL).classed('me',d=>d.id===ME)
    .classed('near',d=>SEL&&(d.parent===SEL||d.parent===treeParent(P[SEL])));
   M.select('rect').attr('x',d=>-d.w/2).attr('y',d=>-d.h/2).attr('width',d=>d.w).attr('height',d=>d.h).attr('rx',d=>d.h/2).attr('fill',d=>nodeFill(d))
-   .attr('stroke',d=>d.id===BILAL?'var(--gold)':null).attr('stroke-width',d=>d.id===BILAL?2:null);
+   .attr('stroke',d=>d.id===ROOT_ID?'var(--gold)':null).attr('stroke-width',d=>d.id===ROOT_ID?2:null);
   M.select('text').text(d=>P[d.id].n).attr('y',1);
-  M.select('.bud').each(function(d){ const k=kidsOf(d.id).length, open=OPEN.includes(d.id)&&d.id!==BILAL;
-    this.innerHTML = (k&&!open&&d.id!==BILAL)? `<circle cx="${d.w/2-6}" cy="${-d.h/2+2}" r="10"/><text x="${d.w/2-6}" y="${-d.h/2+3}" text-anchor="middle" dominant-baseline="central">${k}</text>`:''; });
+  M.select('.bud').each(function(d){ const k=kidsOf(d.id).length, open=OPEN.includes(d.id)&&d.id!==ROOT_ID;
+    this.innerHTML = (k&&!open&&d.id!==ROOT_ID)? `<circle cx="${d.w/2-6}" cy="${-d.h/2+2}" r="10"/><text x="${d.w/2-6}" y="${-d.h/2+3}" text-anchor="middle" dominant-baseline="central">${k}</text>`:''; });
   M.transition(T).style('opacity',1).attr('transform',d=>`translate(${d.x},${d.y})`);
 }
 function fitTo(ids,dur=650){
@@ -684,17 +684,17 @@ function focusIds(id){ const ks=OPEN.includes(id)?kidsOf(id):[]; const p=SELP; r
 function select(id,{toggleOpen=true,via=null}={}){
   // via = the parent the person was tapped under (a child of two family members sits under both)
   let tp;
-  if(id===BILAL) tp=[BILAL];
+  if(id===ROOT_ID) tp=[ROOT_ID];
   else if(via&&OPEN.includes(via)) tp=[...OPEN.slice(0,OPEN.indexOf(via)+1),id];
   else tp=chain2(id);
   SELP=tp.length>1?tp[tp.length-2]:null;
   const isOpen=OPEN[OPEN.length-1]===id;
-  if(toggleOpen && isOpen && SEL===id && id!==BILAL){ OPEN=tp.slice(0,-1); }  // second tap closes the branch
+  if(toggleOpen && isOpen && SEL===id && id!==ROOT_ID){ OPEN=tp.slice(0,-1); }  // second tap closes the branch
   else OPEN=kidsOf(id).length? tp : tp.slice(0,-1);
-  SEL=id===BILAL?null:id;
+  SEL=id===ROOT_ID?null:id;
   renderTree(); showInfo(); setTimeout(()=>fitTo(focusIds(id)),40);
 }
-function chain2(id){ const out=[]; let c=id; while(c){ out.unshift(c); if(c===BILAL) break; c=treeParent(P[c]); } return out[0]===BILAL?out:[BILAL,id]; }
+function chain2(id){ const out=[]; let c=id; while(c){ out.unshift(c); if(c===ROOT_ID) break; c=treeParent(P[c]); } return out[0]===ROOT_ID?out:[ROOT_ID,id]; }
 function openTo(id){ if(!P[id]) return; if(P[id].l||P[id].gen==null){ const s=(P[id].s||[]).find(x=>P[x]&&!P[x].l); if(s) id=s; else return; } select(id,{toggleOpen:false}); }
 function showInfo(){
   const box=$('#info');
@@ -722,7 +722,7 @@ function initTree(){
   svg.on('keydown',e=>{ if(e.key==='Enter'){ const g=e.target.closest('g.nd'); if(g){const d=d3.select(g).datum(); select(d.id,{via:d.parent});} } });
   renderTree(false);
 }
-function treeShown(){ measureBars(); if(!firstFit){ firstFit=true; fitTo([BILAL,...kidsOf(BILAL)],0);} }
+function treeShown(){ measureBars(); if(!firstFit){ firstFit=true; fitTo([ROOT_ID,...kidsOf(ROOT_ID)],0);} }
 function measureBars(){ const r=document.documentElement.style; r.setProperty('--toph',document.querySelector('.top').getBoundingClientRect().bottom+'px'); r.setProperty('--tabh',document.querySelector('.tabs').getBoundingClientRect().height+'px'); }
 addEventListener('resize',()=>{ measureBars(); if(FT&&!$('#v-full').hidden) ftRedraw(); });
 /* ---------- the whole tree, every branch open ---------- */
@@ -736,7 +736,7 @@ function ftBuild(){
   const ch={};
   for(const p of LIST){ if(p.l||p.gen==null||p.gen<1) continue; const t=treeParent(p); if(t)(ch[t]||(ch[t]=[])).push(p.i); }
   const cnt={}; const C=v=>cnt[v]??(cnt[v]=1+(ch[v]||[]).reduce((a,k)=>a+C(k),0));
-  const pw=id=>id===BILAL?Math.max(130,textW(P[id].n,true)+60):Math.max(58,textW(P[id].n)+30);
+  const pw=id=>id===ROOT_ID?Math.max(130,textW(P[id].n,true)+60):Math.max(58,textW(P[id].n)+30);
   const B={};
   // size of each subtree: half-widths left/right of the stem, and height above the person's own centre line
   function box(v){
@@ -753,7 +753,7 @@ function ftBuild(){
       top+=FPH*.2; }
     return B[v]={l:L,r:R,h:top,place,rows,stemTop:Math.max(hL,hR)-FGY*(br.length?1:0)};
   }
-  box(BILAL);
+  box(ROOT_ID);
   const nodes=[], links=[], stems=[], map={};
   function put(v,x,y,depth,parent){
     const b=B[v], n={id:v,px:x,py:y,w:pw(v),depth,parent:parent||null}; nodes.push(n); map[v]=n;
@@ -765,9 +765,9 @@ function ftBuild(){
     for(const r of b.rows){ let cx=x+r.tw/2; r.row.forEach((k,i)=>{ const w=r.ws[i]; const c=put(k,cx-w/2,y-r.y,depth+1,n); cx-=w+10; links.push({k:'leaf',x,y:leafBase,t:c,depth:depth+1}); }); }
     return n;
   }
-  put(BILAL,0,0,0,null);
+  put(ROOT_ID,0,0,0,null);
   const qt=d3.quadtree(nodes,n=>n.px,n=>n.py);
-  FT={nodes,links,stems,map,qt,depth:d3.max(nodes,n=>n.depth),box:B[BILAL],t:d3.zoomIdentity,col:ftColors(),sel:null};
+  FT={nodes,links,stems,map,qt,depth:d3.max(nodes,n=>n.depth),box:B[ROOT_ID],t:d3.zoomIdentity,col:ftColors(),sel:null};
 }
 function ftPath(id){ const s=new Set(); let n=FT&&FT.map[id]; while(n){ s.add(n.id); n=n.parent; } return s; }
 function ftDraw(ctx,W,H,t,opt={}){
@@ -1017,7 +1017,7 @@ function person(id){
     <a class="note-link" target="_blank" rel="noopener" href="${waLink('ملاحظة على بيانات '+nameLine(id)+' ('+id+') في تطبيق شجرة '+FAM.family+'.\nالصحيح: ')}">في ${p.g?"بياناتها":"بياناته"} خطأ أو نقص؟ أرسل ملاحظة للمشرف</a>
     <p class="src">${p.p?'المصدر: '+FAM.source+'، صفحة '+p.p.join('، '):''}</p>`;
 }
-function branchOf(id){const c=chain(id);const i=c.indexOf(BILAL);return i>0?c[i-1]:null}
+function branchOf(id){const c=chain(id);const i=c.indexOf(ROOT_ID);return i>0?c[i-1]:null}
 
 /* ---------- kinship view ---------- */
 let KA=null, KB=null, KALL=false;
@@ -1202,7 +1202,7 @@ function supSave(){
     return fetch(DATA_URL,{cache:'no-store'}).then(x=>x.json()).then(o=>{
       const d=o&&o.data, a=Array.isArray(d)?d:d&&d.people;
       if(Array.isArray(a)&&a.length>0){ try{ localStorage.setItem('data',JSON.stringify(a)); localStorage.setItem('data_v',o.v); }catch(e){} }
-      const go2=f.op==='hide'?(P[f.id].f||P[f.id].m||BILAL):f.op==='add'?f.parent:f.id;
+      const go2=f.op==='hide'?(P[f.id].f||P[f.id].m||ROOT_ID):f.op==='add'?f.parent:f.id;
       location.hash='p-'+go2; location.reload();
     });
   }).catch(()=>{ b.disabled=false; formMsg('تعذّر الاتصال. حاول مرة أخرى.',1); });
@@ -1280,7 +1280,7 @@ document.addEventListener('click',e=>{
   if(t.id==='ftMe'){ ftPick(ME); return ftFocus(ME); }
   if(t.id==='ftSave'){ t.disabled=true; setTimeout(()=>{ try{ ftSaveImage(); } finally{ t.disabled=false; } },30); return; }
   if(t.id==='ftShotX'){ $('#ftShot').hidden=true; $('#ftShot').innerHTML=''; return; }
-  if(t.id==='tHome'){ OPEN=[BILAL]; SEL=null; renderTree(); showInfo(); fitTo([BILAL,...kidsOf(BILAL)]); return; }
+  if(t.id==='tHome'){ OPEN=[ROOT_ID]; SEL=null; renderTree(); showInfo(); fitTo([ROOT_ID,...kidsOf(ROOT_ID)]); return; }
   if(t.id==='tMe'){ openTo(ME); return; }
   if(t.id==='infoX'){ SEL=null; renderTree(); showInfo(); return; }
   if(t.id==='tIn'||t.id==='tOut'){ d3.select('#treeSvg').transition().duration(300).call(zoom.scaleBy,t.id==='tIn'?1.35:1/1.35); return; }
@@ -1324,7 +1324,7 @@ function checkForNewData(){
     return fetch(DATA_URL,{cache:'no-store'}).then(r=>r.json()).then(o=>{
       // the sheet sends {v, data:[…], cfg} (or, from an older link, {v, data:{people, cfg}})
       const d=o&&o.data, a=Array.isArray(d)?d:d&&d.people, cfg=(o&&o.cfg)||(d&&d.cfg);
-      if(!Array.isArray(a)||!a.length||!a.some(p=>p.i===BILAL)) return;
+      if(!Array.isArray(a)||!a.length||!a.some(p=>p.i===ROOT_ID)) return;
       try{ localStorage.setItem('data',JSON.stringify(a)); localStorage.setItem('data_v',o.v); if(cfg&&cfg.wa) localStorage.setItem('cfg',JSON.stringify(cfg)); }catch(e){ return; }
       const b=document.createElement('div'); b.id='newData';
       b.innerHTML='<span>وصلت بيانات جديدة للشجرة</span><button>اعرضها</button><i aria-label="إغلاق">✕</i>';
@@ -1339,7 +1339,7 @@ function firstData(){
   if(!DATA_URL||!navigator.onLine) return local();
   return fetch(DATA_URL,{cache:'no-store'}).then(r=>r.json()).then(o=>{
     const d=o&&o.data, a=Array.isArray(d)?d:d&&d.people, cfg=(o&&o.cfg)||(d&&d.cfg);
-    if(!Array.isArray(a)||!a.some(p=>p.i===BILAL)) return local();
+    if(!Array.isArray(a)||!a.some(p=>p.i===ROOT_ID)) return local();
     try{ localStorage.setItem('data',JSON.stringify(a)); localStorage.setItem('data_v',o.v); if(cfg&&cfg.wa){ localStorage.setItem('cfg',JSON.stringify(cfg)); CFG=cfg; } }catch(e){}
     return a;
   }).catch(local);
@@ -1350,7 +1350,7 @@ function firstData(){
   for(const p of arr){ for(const x of (p.s||[])) if(P[x]){ const q=P[x]; q.s=q.s||[]; if(!q.s.includes(p.i)) q.s.push(p.i); } }
   // generation below Bilal (Bilal=0), counted along the father's line; through the mother only when the
   // father is not a descendant (so a child of two cousins of different generations takes the father's)
-  P[BILAL].gen=0; $('#famName').textContent=FAM.family; document.title='شجرة '+FAM.family;
+  P[ROOT_ID].gen=0; $('#famName').textContent=FAM.family; document.title='شجرة '+FAM.family;
   const genOf=(id,seen=new Set())=>{ const p=P[id]; if(!p) return null; if(p.gen!==undefined) return p.gen; if(seen.has(id)) return null; seen.add(id);
     const f=p.f&&genOf(p.f,seen), m=p.m&&genOf(p.m,seen);
     return p.gen = (f!=null&&f!==false&&f>=0) ? f+1 : (m!=null&&m!==false&&m>=0) ? m+1 : null; };

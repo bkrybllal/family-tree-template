@@ -15,7 +15,7 @@ var LOG = 'سجل النشر';
 var STORE = 'النسخ المنشورة';      // تبويب مخفي، كل صف نسخة منشورة
 var CHUNK = 45000;                  // حد خانة الجدول 50 ألف حرف
 var KEEP = 30;                      // عدد النسخ المحفوظة
-var BILAL = 'P0001';               // رقم الجد الأول الذي تبدأ منه الشجرة
+var ROOT_ID = 'P0001';               // رقم الجد الأول الذي تبدأ منه الشجرة
 var SETTINGS = 'الإعدادات';       // تبويب فيه رقم واتساب المشرف الذي تصله الملاحظات
 var SUPERS = 'المشرفون';          // الاسم | الرمز | فعّال | الصفة (مالك / مشرف عام / مشرف) | ملاحظات
 var OWNER = 'مالك', CHIEF = 'مشرف عام', SUP = 'مشرف';
@@ -176,7 +176,7 @@ function buildData(values) {
     return visit(id);
   };
   for (var i = 0; i < rows.length; i++) { var h = loopAt(rows[i].id); if (h) { errors.push('خطأ في النسب: ' + h + ' ' + byId[h].name + ' صار من أجداد نفسه. راجع رقم الأب أو الأم عنده أو عند أحد آبائه.'); break; } }
-  if (!shown(BILAL)) errors.push('الجد الأول (' + BILAL + ') غير موجود أو مخفي.');
+  if (!shown(ROOT_ID)) errors.push('الجد الأول (' + ROOT_ID + ') غير موجود أو مخفي.');
   // البناء بالشكل الذي يقرؤه التطبيق
   var data = [];
   rows.forEach(function (x) {
