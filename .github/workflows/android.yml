@@ -31,6 +31,8 @@ jobs:
           if [ ! -f android/app/family-release.jks ]; then
             keytool -genkeypair -keystore android/app/family-release.jks -storepass family-tree -keypass family-tree \
               -alias family -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Family Tree"
+            # the template itself keeps no key: every family's copy makes its own
+            if [ "${{ github.repository }}" = "bkrybllal/family-tree-template" ]; then exit 0; fi
             git config user.name "github-actions[bot]"
             git config user.email "41898732+github-actions[bot]@users.noreply.github.com"
             git add android/app/family-release.jks
