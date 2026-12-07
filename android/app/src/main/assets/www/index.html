@@ -1333,7 +1333,18 @@ function checkForNewData(){
     });
   }).catch(()=>{});
 }
-(cachedData()?Promise.resolve(cachedData()):fetch('data.json').then(r=>r.json())).then(arr=>{
+// first open: take the family's published copy straight from the sheet when there is one, else the shipped copy
+function firstData(){
+  const local=()=>fetch('data.json').then(r=>r.json());
+  if(!DATA_URL||!navigator.onLine) return local();
+  return fetch(DATA_URL,{cache:'no-store'}).then(r=>r.json()).then(o=>{
+    const d=o&&o.data, a=Array.isArray(d)?d:d&&d.people, cfg=(o&&o.cfg)||(d&&d.cfg);
+    if(!Array.isArray(a)||!a.some(p=>p.i===BILAL)) return local();
+    try{ localStorage.setItem('data',JSON.stringify(a)); localStorage.setItem('data_v',o.v); if(cfg&&cfg.wa){ localStorage.setItem('cfg',JSON.stringify(cfg)); CFG=cfg; } }catch(e){}
+    return a;
+  }).catch(local);
+}
+(cachedData()?Promise.resolve(cachedData()):firstData()).then(arr=>{
   LIST=arr; for(const p of arr){ P[p.i]=p; }
   for(const p of arr){ for(const k of [p.f,p.m]) if(k&&P[k]) (KIDS[k]||(KIDS[k]=[])).push(p.i); }
   for(const p of arr){ for(const x of (p.s||[])) if(P[x]){ const q=P[x]; q.s=q.s||[]; if(!q.s.includes(p.i)) q.s.push(p.i); } }
